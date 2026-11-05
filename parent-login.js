@@ -5,6 +5,7 @@
      연결은 학교 «출입 서버»가 코드를 확인하고 만든다 (학부모 화면은 연결 문서를 직접 쓰지 않음 · 규칙 v30)
    · 막히면(코드 만료 · 틀림 · 다른 기관 · 보호자 칸 다 참 · 졸업) 이유와 할 일을 그 자리에 보여 준다
    · QR: 가정통신문의 QR은 «login-기관.html?code=…» 주소 — 열면 코드가 저절로 채워진다
+   · v156: «next=info.html…»로 오면(보호자 정보 확인의 이메일 로그인) 로그인되자마자 그리로 돌아간다
    ═══════════════════════════════════════════════ */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, signOut, signInWithEmailAndPassword, updatePassword, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
@@ -379,6 +380,15 @@ function nextUrl(){
 }
 const ADD_MODE = qs.get('add') === '1';
 window.goHome = function(){ location.replace(nextUrl() || `home-${ORG}.html`); };
+/* 📮 v156 보호자 정보 확인(info.html)에서 «이메일로 들어가기»로 왔으면 — 로그인되자마자 그리로 돌아간다
+   (메일 링크로 돌아오면 주소의 next 가 사라지므로 이 기기에 3시간 기억해 둔다) */
+const NEXT_KEY = 'parent_next';
+try{ const n0 = nextUrl(); if(/^info\.html/.test(n0)) localStorage.setItem(NEXT_KEY, JSON.stringify({ u: n0, at: Date.now() })); }catch(e){}
+function infoNext(){
+  const n = nextUrl(); if(/^info\.html/.test(n)) return n;
+  try{ const j = JSON.parse(localStorage.getItem(NEXT_KEY) || 'null'); if(j && /^info\.html/.test(j.u) && Date.now() - j.at < 3 * 3600e3) return j.u; }catch(e){}
+  return '';
+}
 
 try{ localStorage.setItem('parent_org', ORG); }catch(e){}
 $('code').addEventListener('input', onCodeInput);
@@ -394,6 +404,8 @@ $('code').addEventListener('keydown', e => { if(e.key === 'Enter' && !$('btn-lin
       if(!$('step-verify').classList.contains('on')){ show('step-verify'); }
       LP.to(70, '보호자 정보 확인 중…', '프로필을 준비하고 있어요', '👤');
       await ensureParentDoc(user);
+      const nx = infoNext();
+      if(nx){ try{ localStorage.removeItem(NEXT_KEY); }catch(e){} LP.done(); location.replace(nx); return; }
       LP.to(88, '우리 아이 정보 연결 중…', '출입증을 받는 중', '🎫');
       const r = await loadPass(auth, db, { force: true });
       PASS = r.pass; LEGACY = r.src === 'legacy' && !(await gateUrl(db));

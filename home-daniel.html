@@ -79,7 +79,7 @@ a{text-decoration:none;color:inherit}
 .btnline{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;
   font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;font-family:inherit}
 .cross{font-size:11px;color:#B0AA9C;text-align:center;padding:6px 0 0;display:none}
-.cross a{color:#5E4B8B;font-weight:700}
+.cross a{color:#4F7A36;font-weight:700}
 .ro-note{background:#FFF8E8;border-color:#F3DDA8;font-size:12.5px;line-height:1.7;color:#5B4310}
 .ro-note small{display:block;color:#8A6A2A;margin-top:2px}
 .alert{display:none;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;margin-top:8px}
@@ -88,6 +88,14 @@ a{text-decoration:none;color:inherit}
 input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;
   font-size:14px;font-family:inherit;outline:none}
 #loading{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:13px}
+/* 📮 v156 보호자 정보 확인 부탁 */
+.info-card{display:flex;align-items:center;gap:11px;border:1.5px solid var(--pt);background:#fff}
+.info-card .ic{font-size:24px;flex:none}
+.info-card .tx{flex:1;min-width:0}
+.info-card b{display:block;font-size:13.5px;font-weight:800;color:var(--pt)}
+.info-card small{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px}
+.info-card .go{font-size:12px;font-weight:800;color:#fff;background:var(--pt);border-radius:9px;padding:7px 11px;white-space:nowrap}
+.main .info-card{grid-column:1 / -1}
 /* ── 반응형: 패드·컴퓨터 ── */
 @media (min-width:760px){
   .wrap{max-width:960px}
@@ -128,6 +136,7 @@ input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;pa
 
 <div class="main">
   <div class="card ro-note" id="ro-note" style="display:none"></div>
+  <a class="card info-card" id="info-card" href="info.html?org=daniel" style="display:none"></a>
   <div class="card" id="name-card" style="display:none">
     <div class="card-h"><b>👋 처음 오셨네요</b></div>
     <div style="font-size:12px;color:var(--ink2);margin-bottom:8px">게시판에서 쓸 보호자 성함을 알려주세요. (예: 김은혜)</div>
@@ -193,7 +202,7 @@ input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;pa
       <span style="font-size:12.5px;color:var(--ink2)">🔔 새 통신문·공지 알림 받기</span>
       <button class="btnline" id="push-btn" onclick="enablePush()">알림 켜기</button></div>
     <div class="row"><button class="btnline" onclick="logout()">로그아웃</button></div>
-    <div class="cross" id="cross">지혜빛 선교원 자녀가 있으신가요? <a href="home-jihyebit.html">지혜빛 사이트 열기 →</a></div>
+    <div class="cross" id="cross">그루터기 선교원 자녀가 있으신가요? <a href="home-jihyebit.html">그루터기 사이트 열기 →</a></div>
   </div>
 </div>
 </div>
@@ -456,6 +465,17 @@ onAuthStateChanged(auth, async (user)=>{
     // 학교 등록 링크 (학사일정·시간표)
     let PL = {};
     try{ const ls = await getDoc(doc(db,'parentConfig','links_'+ORG)); if(ls.exists()) PL = ls.data(); }catch(e){}
+    // 📮 v156 학교가 보호자 정보 확인을 받는 중이면 맨 위에 부탁 카드 (parentConfig/info_기관 — 교사 선교사 › 학생관리 › 정보 수집이 적어 둠)
+    try{
+      const ic = await getDoc(doc(db,'parentConfig','info_'+ORG)); const iv = ic.exists() ? ic.data() : null;
+      const td = new Date(), ds = `${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
+      if(iv && iv.open && (!iv.until || String(iv.until) >= ds)){
+        const ud = iv.until ? new Date(iv.until + 'T00:00:00') : null;
+        $('info-card').href = `info.html?org=${ORG}` + (iv.formId ? '&f=' + encodeURIComponent(iv.formId) : '');
+        $('info-card').innerHTML = `<span class="ic">📮</span><span class="tx"><b>${esc(iv.title || '보호자 정보 확인')}</b><small>${ud ? `${ud.getMonth()+1}월 ${ud.getDate()}일까지 · ` : ''}어머님 · 아버님 정보를 확인해 주세요 (1~2분)</small></span><span class="go">쓰기 →</span>`;
+        $('info-card').style.display = '';
+      }
+    }catch(e){}
     if(PL.academic){ $('q-cal').href = addP(PL.academic); }
     else { $('q-cal').style.opacity='.45'; $('q-cal').onclick = e=>{ e.preventDefault(); alert('학사일정 링크가 아직 연결되지 않았어요.'); }; }
 

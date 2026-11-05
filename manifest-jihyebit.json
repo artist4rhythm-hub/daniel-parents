@@ -1,11 +1,11 @@
 {
-  "name": "지혜빛 선교원 학부모",
-  "short_name": "지혜빛 학부모",
+  "name": "그루터기 선교원 학부모",
+  "short_name": "그루터기 학부모",
   "start_url": "home-jihyebit.html",
   "scope": ".",
   "display": "standalone",
   "background_color": "#F7F5EF",
-  "theme_color": "#5E4B8B",
+  "theme_color": "#4F7A36",
   "icons": [
     {
       "src": "logo-jihyebit.png",

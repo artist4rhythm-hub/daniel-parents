@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>보호자 정보 확인</title>
+<meta name="theme-color" content="#0C2A44">
+<link rel="icon" type="image/png" href="logo-daniel-color.png" id="fav">
+<style>
+/* ═══════════════════════════════════════════════
+   info.html — 📮 보호자 정보 확인 (v156 · 두 기관 공용 · 링크 하나)
+   · 학교가 보내는 링크: info.html?org=daniel (그루터기는 org=jihyebit)
+   · 구글로 로그인 → 자녀 연결(코드 · 없으면 이름 + 생년월일 → 담임 확인) → 어머니 · 아버지 정보 보내기
+   · 보낸 내용은 학교 «출입 서버»가 받아 둔다 — 학생관리에는 선생님이 확인한 뒤에 들어감
+   ═══════════════════════════════════════════════ */
+:root{
+  --hero:#0C2A44; --hero-sub:#9FB3C8; --tile:#173A5C; --acc:#D8B45A; --acc-tx:#0C2A44;
+  --pt:#0C2A44; --pt-bg:#E9EEF3; --cream:#F7F5EF; --card:#fff; --line:#E4E0D5; --line2:#EFECE4;
+  --ink:#1E2530; --ink2:#57534A; --ink3:#8A8F98;
+  --ok:#15803D; --ok-bg:#E3F4E8; --warn:#9A5B00; --warn-bg:#FFF4DA; --err:#B42318; --err-bg:#FDECEA;
+}
+html[data-org="jihyebit"]{ --hero:#4F7A36; --hero-sub:#D6E8C6; --tile:#6E9B4E; --acc:#EEF5E6; --acc-tx:#2E4A1F; --pt:#4F7A36; --pt-bg:#EEF5E6; }
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--cream);color:var(--ink);
+  font-size:14px;-webkit-font-smoothing:antialiased;line-height:1.5}
+button,input,select,textarea{font-family:inherit}
+a{color:inherit}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+.hero{background:var(--hero);color:#fff;padding:18px 18px 20px;border-radius:0 0 22px 22px}
+.hero-org{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--hero-sub);font-weight:700;letter-spacing:.02em}
+.hero-org img{width:22px;height:22px;object-fit:contain;border-radius:6px;background:#fff;padding:2px}
+.hero h1{font-size:20px;font-weight:900;margin-top:12px;letter-spacing:-.01em;line-height:1.35}
+.hero .sub{font-size:12.5px;color:var(--hero-sub);margin-top:5px;line-height:1.6}
+.hero .due{display:inline-flex;align-items:center;gap:5px;margin-top:10px;background:var(--acc);color:var(--acc-tx);border-radius:100px;padding:4px 11px;font-size:12px;font-weight:800}
+.main{padding:12px 12px 0;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:15px;font-weight:900;color:var(--pt);display:flex;align-items:center;gap:8px}
+.card h2 .n{width:22px;height:22px;border-radius:7px;background:var(--pt-bg);color:var(--pt);font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.card .lead{font-size:12.5px;color:var(--ink2);margin-top:6px;line-height:1.65}
+.acct{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.acct b{color:var(--ink);font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .g{font-size:10.5px;font-weight:800;color:var(--ok);background:var(--ok-bg);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.acct .sp{flex:1}
+.acct button{border:none;background:none;color:var(--pt);font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;padding:2px}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 16px;border-radius:13px;border:none;
+  background:var(--pt);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--pt);border:1.5px solid var(--line)}
+.btn.google{background:#fff;color:#1F1F1F;border:1px solid #DADCE0;font-weight:700}
+.btn.sm{min-height:40px;font-size:13px;padding:8px 12px;border-radius:10px;width:auto}
+.btn .g-ic{width:19px;height:19px;flex:none}
+.link{display:block;text-align:center;font-size:12.5px;color:var(--ink2);margin-top:12px;font-weight:700}
+.note{font-size:12px;color:var(--ink3);line-height:1.6;margin-top:10px}
+.box{border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.6;margin-top:12px;background:var(--cream);border:1px solid var(--line)}
+.box.ok{background:var(--ok-bg);border-color:#BFE3CB;color:#14532D}
+.box.warn{background:var(--warn-bg);border-color:#F3DDA8;color:#6B4200}
+.box.err{background:var(--err-bg);border-color:#F5C2BC;color:var(--err)}
+.box b{font-weight:900}
+.box .t{font-size:14px;font-weight:900}
+.box .btn{margin-top:10px}
+/* 자녀 */
+.kid{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);margin-top:8px}
+.kid .av{width:34px;height:34px;border-radius:50%;background:var(--pt-bg);color:var(--pt);font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.kid .t{flex:1;min-width:0;font-weight:800;font-size:14px}
+.kid .t small{display:block;font-weight:500;color:var(--ink3);font-size:11.5px}
+.pill{font-size:11px;font-weight:800;border-radius:100px;padding:3px 9px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.wt{background:var(--warn-bg);color:var(--warn)}
+.tabs{display:flex;gap:6px;margin-top:12px;background:var(--cream);border-radius:12px;padding:4px}
+.tabs button{flex:1;border:none;background:none;border-radius:9px;padding:9px 6px;font-size:12.5px;font-weight:800;color:var(--ink2);cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--pt);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.more{width:100%;margin-top:10px;border:1.5px dashed var(--line);background:none;border-radius:12px;padding:11px;font-size:13px;color:var(--pt);font-weight:800;cursor:pointer}
+/* 입력 */
+.f{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.f>span{font-size:12.5px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.f>span .req{font-size:10px;font-weight:900;color:#fff;background:var(--pt);border-radius:5px;padding:1px 5px}
+.f>span .opt{font-size:10px;font-weight:800;color:var(--ink3);background:var(--cream);border-radius:5px;padding:1px 5px}
+.f>span .gv{font-size:10.5px;font-weight:800;color:var(--ok);background:var(--ok-bg);border-radius:5px;padding:1px 6px}
+.in{width:100%;height:48px;border:1.5px solid var(--line);border-radius:11px;padding:0 13px;font-size:16px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+.in:focus{border-color:var(--pt)}
+.in.bad{border-color:var(--err);background:#FFF8F7}
+.in[readonly]{background:var(--cream)}
+.code-in{letter-spacing:2px;font-weight:800;text-transform:uppercase}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2 .f{margin-top:12px}
+.withbtn{display:flex;gap:8px}
+.withbtn .in{flex:1;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:42px;padding:8px 14px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:800;color:var(--ink2);cursor:pointer}
+.chip.on{background:var(--pt);border-color:var(--pt);color:#fff}
+.ck{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;font-size:14px}
+.ck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--pt)}
+.ck.on{border-color:var(--pt);background:var(--pt-bg)}
+.ck small{display:block;color:var(--ink3);font-size:11.5px;font-weight:500}
+.sec{border-top:1px solid var(--line2);margin-top:16px;padding-top:14px}
+.sec h3{font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px}
+.sec h3 small{font-weight:600;color:var(--ink3);font-size:11.5px}
+.sec h3 .x{margin-left:auto;border:none;background:none;color:var(--ink3);font-size:12px;font-weight:800;cursor:pointer}
+.add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;min-height:46px;border:1.5px dashed var(--line);background:#fff;border-radius:12px;font-size:13.5px;font-weight:800;color:var(--pt);cursor:pointer}
+.consent{max-height:190px;overflow:auto;white-space:pre-wrap;font-size:12px;line-height:1.7;color:var(--ink2);background:var(--cream);border-radius:11px;padding:11px 13px;margin-top:10px;border:1px solid var(--line)}
+.err-line{font-size:12px;color:var(--err);font-weight:700;margin-top:4px}
+.done{text-align:center;padding:8px 0 4px}
+.done .ic{font-size:44px}
+.done .t{font-size:18px;font-weight:900;margin-top:4px}
+.done .s{font-size:12.5px;color:var(--ink2);margin-top:6px;line-height:1.7}
+.sum{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left}
+.sum div{display:flex;gap:10px;padding:9px 12px;border-top:1px solid var(--line2);font-size:13px}
+.sum div:first-child{border-top:none}
+.sum div span{color:var(--ink3);min-width:84px;flex:none}
+.sum div b{font-weight:700;word-break:break-all}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite}
+.btn.ghost .spin,.btn.google .spin{border-color:rgba(0,0,0,.15);border-top-color:var(--pt)}
+@keyframes sp{to{transform:rotate(360deg)}}
+#loading{padding:60px 20px;text-align:center;color:var(--ink3);font-size:13px}
+/* 주소 찾기 */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,20,30,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in-sheet{background:#fff;width:100%;max-width:560px;height:82vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sheet .hd{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:900}
+.sheet .hd button{margin-left:auto;border:none;background:none;font-size:14px;font-weight:800;color:var(--ink2);cursor:pointer}
+#pc-host{flex:1;min-height:0}
+@media (min-width:760px){ .hero{padding:24px 26px 24px} .main{padding:16px 0 0} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-org"><img id="org-logo" src="logo-daniel-color.png" alt="" onerror="this.style.display='none'"><span id="org-name">다니엘 아마츠</span></div>
+    <h1 id="h-title">📮 보호자 정보 확인</h1>
+    <div class="sub" id="h-sub">학교 안내 · 비상 연락을 위해 보호자 정보를 확인합니다.<br>어머님 · 아버님이 각자 들어와 써 주셔도 되고, 한 분이 함께 쓰셔도 돼요.</div>
+    <div class="due" id="h-due" style="display:none"></div>
+  </div>
+  <div class="main">
+    <div id="loading">불러오는 중…</div>
+
+    <!-- 로그인 전 -->
+    <div class="card" id="st-login" style="display:none">
+      <h2><span class="n">1</span>구글 계정으로 들어와 주세요</h2>
+      <div class="lead">들어오신 <b>구글 메일</b>이 학교 안내 · 공유 문서를 받을 메일로 쓰여요.<br>학부모 앱을 쓰고 계시면 같은 계정으로 들어오시면 돼요.</div>
+      <div style="margin-top:14px">
+        <button class="btn google" id="btn-google" type="button"><svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>구글로 계속하기</span></button>
+        <div class="box warn" id="inapp-box" style="display:none"></div>
+        <div class="box err" id="login-err" style="display:none"></div>
+        <a class="link" id="email-link" href="#">구글 계정이 없어요 → 이메일로 들어가기</a>
+      </div>
+    </div>
+
+    <!-- 교사 계정 -->
+    <div class="card" id="st-staff" style="display:none"></div>
+
+    <!-- 로그인 뒤 -->
+    <div id="st-main" style="display:none;flex-direction:column;gap:10px">
+      <div class="acct"><span>👤</span><b id="acct-mail"></b><span class="g" id="acct-g" style="display:none">구글</span><span class="sp"></span><button type="button" id="btn-switch">다른 계정</button></div>
+      <div class="card" id="kids-card"></div>
+      <div id="forms"></div>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="pc-sheet" style="display:none"><div class="in-sheet"><div class="hd">🔎 주소 찾기<button type="button" id="pc-close">닫기 ✕</button></div><div id="pc-host"></div></div></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithPopup, signOut }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { initializeFirestore, doc, getDoc, setDoc, updateDoc, Timestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { callGate, inAppBrowser, openExternal, maskEmail, ORG_NAME } from './gate.js?v=124';
+
+const qs = new URLSearchParams(location.search);
+const ORG = qs.get('org') === 'jihyebit' ? 'jihyebit' : (qs.get('org') === 'daniel' ? 'daniel' : (() => { try{ return localStorage.getItem('parent_org') === 'jihyebit' ? 'jihyebit' : 'daniel'; }catch(e){ return 'daniel'; } })());
+const WANT_FORM = qs.get('f') || '';
+// 가정통신문 QR(…?code=DA-…)로 들어와도 코드를 잃지 않게 (학부모 로그인 화면과 같은 자리에 기억)
+try{ const qc = qs.get('code'); if(qc){ localStorage.setItem('parent_pending_code', qc.toUpperCase()); qs.delete('code'); history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs.toString() : '')); } }catch(e){}
+document.documentElement.setAttribute('data-org', ORG);
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+const hm = t => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const WK = ['일', '월', '화', '수', '목', '금', '토'];
+const dueText = s => { if(!s) return ''; const d = new Date(s + 'T00:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${WK[d.getDay()]})까지`; };
+(function paintOrg(){
+  $('org-name').textContent = ORG_NAME[ORG];
+  if(ORG === 'jihyebit'){ $('org-logo').src = 'logo-jihyebit.png'; $('fav').href = 'logo-jihyebit.png'; document.querySelector('meta[name=theme-color]').content = '#4F7A36'; }
+  document.title = `보호자 정보 확인 · ${ORG_NAME[ORG]}`;
+  try{ localStorage.setItem('parent_org', ORG); }catch(e){}
+})();
+
+const app = initializeApp({
+  apiKey: "AIzaSyCtgr79jKqkec6HwqkxYNxSubWAhfEkM7g",
+  authDomain: "daniel-amatz.firebaseapp.com",
+  projectId: "daniel-amatz",
+  storageBucket: "daniel-amatz.firebasestorage.app",
+  messagingSenderId: "455744290312",
+  appId: "1:455744290312:web:3ce7e7d3e58f6f1d185bbd",
+  measurementId: "G-E91V0S88T8"
+});
+const auth = getAuth(app);
+const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+const gate = (a, b) => callGate(auth, db, a, b);
+
+/* ── 칸 이름 ── */
+const PART = { m: '어머니', f: '아버지', o: '그 외 보호자', h: '가정' };
+const FL = { name: '성함', phone: '휴대폰', gmail: '구글 메일 (Gmail)', work: '직장', rel: '관계 (예: 할머니 · 이모)', addr: '집 주소', addr2: '상세 주소 (동 · 호수)', emerg: '비상 연락처 (부모님 외 · 이름과 번호)', homeTel: '집 전화' };
+const PH = { name: '예: 박서윤', phone: '010-0000-0000', gmail: 'example@gmail.com', work: '예: ○○병원 · 자영업', rel: '예: 할머니', addr: '도로명 주소', addr2: '예: 301호', emerg: '예: 이모 김○○ 010-…', homeTel: '02-000-0000' };
+const PERSON = { m: ['name', 'phone', 'gmail', 'work'], f: ['name', 'phone', 'gmail', 'work'], o: ['rel', 'name', 'phone', 'gmail', 'work'] };
+const HOME = ['addr', 'addr2', 'emerg', 'homeTel'];
+const fmtPhone = v => { const raw = String(v || '').trim(); if(raw.startsWith('+') && !/^\+\s*82/.test(raw)) return raw;   // 해외 번호는 그대로
+  let d = raw.replace(/\D/g, ''); if(/^\+\s*82/.test(raw)) d = '0' + d.slice(2).replace(/^0/, '');
+  if(d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  if(d.length === 10 && d.startsWith('02')) return `02-${d.slice(2, 6)}-${d.slice(6)}`;
+  if(d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  if(d.length === 9 && d.startsWith('02')) return `02-${d.slice(2, 5)}-${d.slice(5)}`;
+  return v; };
+
+/* ═══ 로그인 ═══ */
+const INAPP = inAppBrowser();
+const nextHere = () => 'info.html?org=' + ORG + (WANT_FORM ? '&f=' + encodeURIComponent(WANT_FORM) : '');
+$('email-link').href = `login-${ORG}.html?add=1&next=${encodeURIComponent(nextHere())}`;
+if(INAPP){
+  $('btn-google').style.display = 'none';
+  const kakao = INAPP === 'kakao', android = /Android/i.test(navigator.userAgent || '');
+  $('inapp-box').innerHTML = `<div class="t">💬 ${kakao ? '카카오톡' : '이 앱'} 안에서는 구글 로그인이 막혀 있어요</div>
+    휴대폰 브라우저(사파리 · 크롬)에서 열어 주세요.
+    ${(kakao || android) ? '<button class="btn" type="button" id="btn-out">사파리 · 크롬으로 열기</button>' : '<div style="margin-top:6px">오른쪽 위 <b>⋯</b> 또는 <b>공유</b> → <b>«Safari로 열기»</b></div>'}`;
+  $('inapp-box').style.display = '';
+  const b = $('btn-out'); if(b) b.onclick = () => { if(!openExternal(location.href)) alert('오른쪽 위 ⋯ 단추에서 «Safari로 열기»를 눌러 주세요.'); };
+}
+$('btn-google').onclick = async () => {
+  const e = $('login-err'); e.style.display = 'none';
+  const btn = $('btn-google'); btn.disabled = true;
+  try{
+    const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    await signInWithPopup(auth, p);
+  }catch(err){
+    const c = (err && err.code) || '';
+    const say = t => { e.innerHTML = t; e.style.display = ''; };
+    if(c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request'){}
+    else if(c === 'auth/popup-blocked') say('로그인 창이 막혔어요. 한 번 더 눌러 주세요.');
+    else if(c === 'auth/account-exists-with-different-credential') say('이 메일은 이미 <b>이메일 로그인</b>으로 쓰고 계세요 — 아래 «이메일로 들어가기»를 눌러 주세요.');
+    else if(c === 'auth/network-request-failed') say('인터넷 연결을 확인해 주세요.');
+    else if(c === 'auth/web-storage-unsupported' || c === 'auth/operation-not-supported-in-this-environment') say('이 화면에서는 구글 로그인이 안 돼요. 사파리 · 크롬에서 열어 주세요.');
+    else say('구글 로그인에 실패했어요: ' + esc(c || err.message || ''));
+  }finally{ btn.disabled = false; }
+};
+$('btn-switch').onclick = async () => { try{ await signOut(auth); }catch(e){} };
+async function ensureParentDoc(user){
+  const ref = doc(db, 'parents', user.uid);
+  try{
+    const s = await getDoc(ref);
+    if(!s.exists()) await setDoc(ref, { uid: user.uid, email: user.email || '', role: 'parent', createdAt: Timestamp.now(), lastSeen: Timestamp.now() });
+    else { try{ await updateDoc(ref, { lastSeen: Timestamp.now() }); }catch(e){} }
+  }catch(e){}
+}
+function show(which){
+  $('loading').style.display = which === 'loading' ? '' : 'none';
+  $('st-login').style.display = which === 'login' ? '' : 'none';
+  $('st-staff').style.display = which === 'staff' ? '' : 'none';
+  $('st-main').style.display = which === 'main' ? 'flex' : 'none';
+}
+
+/* ═══ 상태 ═══ */
+let D = null;            // infoGet 결과
+let CUR = null;          // 지금 쓰는 수집 id
+const ST = {};           // 수집마다 쓰는 중인 값 { who, extra:Set, sids:Set, vals:{m:{},f:{},o:{},h:{}}, custom:{}, skipH, consent }
+let USER = null;
+async function refresh(){
+  const j = await gate('infoGet', { org: ORG, formId: WANT_FORM });
+  if(!j || !j.ok){ D = null; paintError(j); return; }
+  D = j;
+  if(!CUR || !D.forms.some(f => f.id === CUR)) CUR = (D.forms.find(f => f.id === WANT_FORM) || D.forms.find(f => f.kids.length) || D.forms[0] || {}).id || null;
+  paint();
+}
+function paintError(j){
+  const e = j && j.error;
+  const t = e === 'no-gate' ? '학교 연결 서버가 아직 준비되지 않았어요.' : e === 'network' || e === 'server' ? '학교 연결 서버에 닿지 않아요 — 인터넷을 확인하고 잠시 뒤 다시 열어 주세요.' : e === 'auth' ? '로그인이 풀렸어요 — 새로고침해 주세요.' : '불러오지 못했어요 (' + esc(e || '') + ')';
+  $('kids-card').innerHTML = `<div class="box err" style="margin:0">${t}</div><button class="btn ghost" style="margin-top:10px" type="button" onclick="location.reload()">↻ 다시 열기</button>`;
+  $('forms').innerHTML = '';
+}
+
+/* ═══ ① 우리 아이 ═══ */
+let CONN_OPEN = false, CONN_TAB = 'code';
+function paintKids(){
+  const kids = D.kids || [];
+  const list = kids.map(k => `<div class="kid"><div class="av">${esc((k.name || '?').charAt(0))}</div>
+    <div class="t">${esc(k.name)}<small>${esc([k.grade, k.className].filter(Boolean).join(' ') || ORG_NAME[ORG])}</small></div>
+    ${k.pending ? '<span class="pill wt">⏳ 담임 확인 중</span>' : '<span class="pill ok">✓ 연결됨</span>'}</div>`).join('');
+  const open = !kids.length || CONN_OPEN;
+  $('kids-card').innerHTML = `<h2><span class="n">1</span>우리 아이</h2>
+    ${kids.length ? list : '<div class="lead">먼저 자녀를 찾아 주세요 — 한 번만 하면 다음부터는 바로 보여요.</div>'}
+    ${kids.some(k => k.pending) ? '<div class="box warn">⏳ 이름 · 생년월일로 찾은 자녀는 <b>담임 선생님이 확인</b>하면 연결돼요. 확인 전에도 아래 정보를 먼저 보내 두실 수 있어요.</div>' : ''}
+    ${open ? connHTML() : '<button class="more" type="button" id="btn-more">＋ 다른 자녀 연결하기</button>'}`;
+  if(!open) $('btn-more').onclick = () => { CONN_OPEN = true; paintKids(); };
+  else bindConn();
+}
+function connHTML(){
+  return `<div class="tabs" role="tablist"><button type="button" class="${CONN_TAB === 'code' ? 'on' : ''}" data-tab="code">🎫 자녀 코드가 있어요</button><button type="button" class="${CONN_TAB === 'nb' ? 'on' : ''}" data-tab="nb">✍️ 코드가 없어요</button></div>
+    ${CONN_TAB === 'code' ? `<div class="f"><span>가정통신문의 자녀 코드</span><input class="in code-in" id="c-code" placeholder="${ORG === 'jihyebit' ? 'JH' : 'DA'}-3B-7K2P" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <div id="c-box"></div><button class="btn" type="button" id="c-go" disabled style="margin-top:12px">이 자녀 연결하기</button>`
+    : `<div class="lead">자녀 <b>이름</b>과 <b>생년월일</b>로 찾아요. 찾으면 담임 선생님이 확인한 뒤 연결돼요.</div>
+      <div class="row2"><div class="f"><span>자녀 이름</span><input class="in" id="n-name" placeholder="예: 김하늘" autocomplete="off"></div>
+      <div class="f"><span>생년월일</span><input class="in" id="n-birth" inputmode="numeric" placeholder="20190314" autocomplete="off" maxlength="10"></div></div>
+      <div class="f"><span>저는 이 아이의</span><div class="chips" id="n-rel">${['m', 'f', 'o'].map(r => `<button type="button" class="chip ${NB.rel === r ? 'on' : ''}" data-r="${r}">${PART[r].replace(' 보호자', '')}</button>`).join('')}</div></div>
+      ${NB.rel === 'o' ? '<div class="f"><span>관계</span><input class="in" id="n-reltext" placeholder="예: 할머니"></div>' : ''}
+      <div class="f"><span>보호자 성함 <span class="opt">담임 선생님이 확인할 때 봐요</span></span><input class="in" id="n-pname" placeholder="예: 박서윤"></div>
+      <div id="n-box"></div><button class="btn" type="button" id="n-go" style="margin-top:12px">찾기</button>`}`;
+}
+const NB = { rel: '', relText: '', pname: '', name: '', birth: '', found: null };
+const normCode = v => { const s = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if(s.length <= 2) return s; if(s.length <= 4) return s.slice(0, 2) + '-' + s.slice(2); return s.slice(0, 2) + '-' + s.slice(2, 4) + '-' + s.slice(4, 9); };
+const CODE_RE = /^[A-Z]{2}-[A-Z0-9]{2}-[A-Z0-9]{4,5}$/;
+function connErr(j, box){
+  const e = j && j.error;
+  const m = {
+    invalid: `코드를 찾을 수 없어요. 다시 확인해 주세요${j && j.left != null ? ` (앞으로 ${j.left}번 더 넣어 볼 수 있어요)` : ''}.`,
+    nomatch: `그 이름 · 생년월일의 학생을 찾지 못했어요. 띄어쓰기 없이 이름과 생년월일(8자리)을 다시 확인해 주세요${j && j.left != null ? ` (앞으로 ${j.left}번)` : ''}.`,
+    locked: `여러 번 틀려서 잠시 쉬어요 — <b>${j && j.until ? hm(j.until) : '1시간 뒤'}</b>부터 다시 할 수 있어요.`,
+    expired: '코드가 만료됐어요 (30일). 담임 선생님께 새 코드를 받거나 «코드가 없어요»로 찾아 주세요.',
+    'wrong-org': `이 코드는 ${esc((j && j.orgName) || '다른 기관')} 코드예요.`,
+    full: '이미 보호자 두 분이 연결되어 있어요. «코드가 없어요»로 요청하시면 학교에서 확인해 드려요.',
+    ended: '졸업 · 자퇴로 연결이 끝난 학생이에요.',
+    revoked: '학교에서 이 연결을 정리했어요 — 담임 선생님께 여쭤봐 주세요.',
+    rejected: '학교에서 요청을 받지 않았어요 — 궁금하시면 담임 선생님께 여쭤봐 주세요.',
+    ambiguous: '같은 이름 · 생일인 학생이 둘 이상이에요 — 담임 선생님께 자녀 코드를 받아 주세요.',
+    'too-many': '확인을 기다리는 요청이 너무 많아요 — 담임 선생님의 확인을 기다려 주세요.',
+    busy: '오늘은 이 이름으로 더 찾을 수 없어요 — 내일 다시 하시거나 담임 선생님께 자녀 코드를 받아 주세요.',
+    input: '이름(두 글자 이상)과 생년월일 8자리(예: 20190314)를 넣어 주세요.',
+    network: '학교 연결 서버에 닿지 않아요 — 잠시 뒤 다시 해 주세요.', server: '학교 연결 서버에 닿지 않아요 — 잠시 뒤 다시 해 주세요.',
+    auth: '로그인이 풀렸어요 — 새로고침해 주세요.', 'no-gate': '학교 연결 서버가 아직 준비되지 않았어요.',
+  }[e] || ('확인하지 못했어요 ' + esc(e || ''));
+  box.innerHTML = `<div class="box ${e === 'ended' || e === 'revoked' ? '' : 'err'}">${m}</div>`;
+}
+function bindConn(){
+  document.querySelectorAll('#kids-card [data-tab]').forEach(b => b.onclick = () => { CONN_TAB = b.dataset.tab; paintKids(); });
+  if(CONN_TAB === 'code'){
+    const el = $('c-code'), box = $('c-box'), go = $('c-go');
+    let prev = null, seq = 0, tm = null;
+    const pending = (() => { try{ return localStorage.getItem('parent_pending_code') || ''; }catch(e){ return ''; } })();
+    const check = async () => {
+      const code = normCode(el.value); prev = null; go.disabled = true;
+      if(!CODE_RE.test(code)){ box.innerHTML = ''; return; }
+      const my = ++seq; box.innerHTML = '<div class="box">코드를 확인하는 중…</div>';
+      const j = await gate('link', { code, org: ORG });
+      if(my !== seq) return;
+      if(j && j.ok && j.already){ box.innerHTML = `<div class="box ok">✓ <b>${esc(j.preview.name)}</b> 학생은 이미 연결되어 있어요</div>`; return; }
+      if(j && j.ok && j.preview){ prev = code; box.innerHTML = `<div class="box ok"><div class="t">✓ ${esc(j.preview.name)} · ${esc([j.preview.grade, j.preview.className].filter(Boolean).join(' ') || j.preview.orgName)}</div>맞으면 아래 단추를 눌러 주세요</div>`; go.disabled = false; return; }
+      connErr(j, box);
+    };
+    el.oninput = () => { const v = normCode(el.value); if(el.value !== v) el.value = v; clearTimeout(tm); tm = setTimeout(check, CODE_RE.test(v) ? 150 : 400); };
+    go.onclick = async () => {
+      if(!prev) return; go.disabled = true; go.innerHTML = '<span class="spin"></span>';
+      const j = await gate('link', { code: prev, org: ORG, confirm: true });
+      if(j && j.ok && (j.linked || j.already)){ try{ localStorage.removeItem('parent_pending_code'); }catch(e){} CONN_OPEN = false; await refresh(); return; }
+      go.innerHTML = '이 자녀 연결하기'; connErr(j, box);
+    };
+    if(pending && !el.value){ el.value = normCode(pending); check(); }
+  } else {
+    const box = $('n-box'), go = $('n-go');
+    const nm = $('n-name'), bd = $('n-birth'), pn = $('n-pname'), rt = $('n-reltext');
+    nm.value = NB.name; bd.value = NB.birth; pn.value = NB.pname; if(rt) rt.value = NB.relText;
+    const keep = () => { NB.name = nm.value; NB.birth = bd.value; NB.pname = pn.value; if($('n-reltext')) NB.relText = $('n-reltext').value; };
+    document.querySelectorAll('#n-rel [data-r]').forEach(b => b.onclick = () => { keep(); NB.rel = b.dataset.r; paintKids(); });
+    bd.oninput = () => { const d = bd.value.replace(/\D/g, '').slice(0, 8); bd.value = d.length > 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d; NB.found = null; go.textContent = '찾기'; box.innerHTML = ''; };
+    nm.oninput = () => { NB.found = null; go.textContent = '찾기'; box.innerHTML = ''; };
+    if(NB.found){ go.textContent = '맞아요 — 담임 선생님께 확인 부탁하기'; box.innerHTML = foundHTML(NB.found); }
+    go.onclick = async () => {
+      keep();
+      if(!NB.rel){ box.innerHTML = '<div class="box err">어머니 · 아버지 · 그 외 중에서 골라 주세요.</div>'; return; }
+      const body = { org: ORG, name: NB.name, birth: NB.birth, rel: NB.rel, relText: NB.relText, pname: NB.pname };
+      go.disabled = true; const label = go.textContent; go.innerHTML = '<span class="spin"></span>';
+      if(!NB.found){
+        const j = await gate('claim', body);
+        go.disabled = false; go.textContent = label;
+        if(j && j.ok && (j.already || j.pending)){ box.innerHTML = `<div class="box ok">✓ <b>${esc(j.preview.name)}</b> — ${j.already ? '이미 연결되어 있어요' : '이미 담임 선생님 확인을 기다리고 있어요'}</div>`; if(j.pending){ CONN_OPEN = false; await refresh(); } return; }
+        if(j && j.ok && j.preview){ NB.found = j.preview; box.innerHTML = foundHTML(j.preview); go.textContent = '맞아요 — 담임 선생님께 확인 부탁하기'; return; }
+        connErr(j, box); return;
+      }
+      const j = await gate('claim', Object.assign(body, { confirm: true }));
+      go.disabled = false; go.textContent = label;
+      if(j && j.ok && (j.claimed || j.pending || j.already)){ NB.found = null; NB.name = ''; NB.birth = ''; CONN_OPEN = false; await refresh(); return; }
+      connErr(j, box);
+    };
+  }
+}
+const foundHTML = p => `<div class="box ok"><div class="t">✓ ${esc(p.name)} · ${esc([p.grade, p.className].filter(Boolean).join(' ') || p.orgName)}</div>우리 아이가 맞으면 아래 단추를 눌러 주세요 · 아니면 담임 선생님께 알려 주세요</div>`;
+
+/* ═══ ② 정보 보내기 ═══ */
+const mode = (f, p, k) => Number(((f.fields || {})[p] || {})[k] || 0);
+const partOn = (f, p) => (p === 'h' ? HOME : PERSON[p]).some(k => mode(f, p, k) > 0);
+const homeOn = f => partOn(f, 'h') || (f.custom || []).length > 0;
+// 고른 자녀 모두 다른 보호자가 가정 정보를 이미 보냈나 (그때만 «건너뛰기»)
+const hCovered = (f, s) => !!s && s.sids.size > 0 && [...s.sids].every(x => (f.hKids || []).includes(x));
+const homeDoneOf = (f, s) => hCovered(f, s) && !(f.mine && f.mine.parts && f.mine.parts.h);
+function stOf(f){
+  if(ST[f.id]) return ST[f.id];
+  const m = f.mine;
+  const s = { who: (m && m.who) || '', extra: new Set(), sids: new Set(m ? m.sids.filter(x => f.kids.includes(x)) : f.kids), vals: { m: {}, f: {}, o: {}, h: {} }, custom: {}, skipH: false, consent: false, gmailEdited: {} };
+  if(!s.sids.size) f.kids.forEach(x => s.sids.add(x));
+  if(m){
+    ['m', 'f', 'o'].forEach(p => { if(m.parts[p]){ s.vals[p] = Object.assign({}, m.parts[p]); delete s.vals[p].gv; if(p !== s.who) s.extra.add(p); } });
+    if(m.parts.h){ s.vals.h = Object.assign({}, m.parts.h); s.custom = Object.assign({}, m.parts.h.custom || {}); delete s.vals.h.custom; }
+    s.skipH = !!m.skipH;
+  } else if(hCovered(f, s)) s.skipH = true;
+  ST[f.id] = s; return s;
+}
+let JUST_SENT = null;
+function paintForms(){
+  const host = $('forms');
+  const forms = D.forms || [];
+  if(!forms.length){
+    host.innerHTML = D.closed ? `<div class="card"><div class="box" style="margin:0"><div class="t">🔒 «${esc(D.closed.title)}»은 마감되었어요</div>보내 주셔서 감사합니다. 고칠 게 있으면 담임 선생님께 알려 주세요.</div></div>`
+      : (D.kids || []).length ? '<div class="card"><div class="box" style="margin:0"><div class="t">지금 받는 정보 확인이 없어요</div>학교에서 부탁드릴 때 이 링크로 다시 들어와 주세요.</div></div>' : '';
+    return;
+  }
+  const f = forms.find(x => x.id === CUR) || forms[0];
+  $('h-title').textContent = '📮 ' + f.title;
+  if(f.intro) $('h-sub').textContent = f.intro;
+  if(f.until){ $('h-due').textContent = '🗓 ' + dueText(f.until); $('h-due').style.display = ''; }
+  const pick = forms.length > 1 ? `<div class="chips" style="margin-bottom:10px">${forms.map(x => `<button type="button" class="chip ${x.id === f.id ? 'on' : ''}" data-form="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div>` : '';
+  if(!(D.kids || []).length){ host.innerHTML = pick + '<div class="card" style="opacity:.6"><h2><span class="n">2</span>보호자 정보</h2><div class="lead">자녀를 먼저 연결하면 여기서 써 주실 수 있어요.</div></div>'; bindPick(); return; }
+  if(!f.kids.length){ host.innerHTML = pick + `<div class="card"><h2><span class="n">2</span>보호자 정보</h2><div class="box" style="margin-top:10px">연결된 자녀는 이번 «${esc(f.title)}» 대상이 아니에요. 고마워요 🙏</div></div>`; bindPick(); return; }
+  if(JUST_SENT === f.id){ host.innerHTML = pick + doneHTML(f); bindPick(); $('btn-edit').onclick = () => { JUST_SENT = null; paintForms(); window.scrollTo({ top: $('forms').offsetTop - 10, behavior: 'smooth' }); }; return; }
+  host.innerHTML = pick + formHTML(f);
+  bindPick(); bindForm(f);
+}
+function bindPick(){ document.querySelectorAll('[data-form]').forEach(b => b.onclick = () => { saveVals(); CUR = b.dataset.form; JUST_SENT = null; paintForms(); }); }
+function fieldHTML(f, p, k, s){
+  const md0 = mode(f, p, k); if(!md0) return '';
+  const v = p === 'h' ? (s.vals.h[k] || '') : (s.vals[p][k] || '');
+  const gmailMine = k === 'gmail' && D.provider === 'google.com' && p === s.who && !s.gmailEdited[p] && (!v || v.toLowerCase() === String(D.email || '').toLowerCase());
+  const val = gmailMine && !v ? D.email : v;
+  const tag = md0 === 2 ? '<span class="req">필수</span>' : '<span class="opt">선택</span>';
+  const gv = gmailMine ? '<span class="gv">✓ 로그인한 구글 메일</span>' : '';
+  const type = k === 'phone' || k === 'homeTel' ? 'tel' : k === 'gmail' ? 'email' : 'text';
+  const inp = `<input class="in" type="${type}" data-p="${p}" data-k="${k}" value="${esc(val)}" placeholder="${esc(PH[k] || '')}" ${type === 'tel' ? 'inputmode="tel"' : ''} ${k === 'gmail' ? 'autocapitalize="off" spellcheck="false"' : ''} ${k === 'addr' ? 'readonly' : ''}>`;
+  const body = k === 'addr' ? `<div class="withbtn">${inp}<button type="button" class="btn sm" data-addr="1">🔎 주소 찾기</button></div>` : inp;
+  return `<div class="f" ${k === 'addr' || k === 'emerg' ? 'style="grid-column:1/-1"' : ''}><span>${esc(k === 'name' && p === 'o' ? '성함' : FL[k])} ${tag} ${gv}</span>${body}${k === 'gmail' && p === s.who && D.provider !== 'google.com' ? '<div class="note" style="margin-top:2px">구글 메일(@gmail.com)을 써 주세요 — 학교 공유 문서 · 캘린더를 받을 메일이에요.</div>' : ''}<div class="err-line" data-err="${p}.${k}" style="display:none"></div></div>`;
+}
+function personHTML(f, p, s, main){
+  const others = f.others || {};
+  const head = main ? `${PART[p]}${p === 'o' ? '' : ' — 내 정보'}` : `${PART[p]} 정보`;
+  const was = !main && others[p] ? `<div class="box" style="margin-top:8px">${PART[p]} 정보는 ${md(others[p])}에 이미 받았어요 — 바뀐 게 있을 때만 써 주세요.</div>` : '';
+  return `<div class="sec"><h3>${p === 'm' ? '👩' : p === 'f' ? '👨' : '🧑'} ${head}${!main ? `<button type="button" class="x" data-rm="${p}">빼기 ✕</button>` : ''}</h3>${was}
+    ${PERSON[p].map(k => fieldHTML(f, p, k, s)).join('')}</div>`;
+}
+function formHTML(f){
+  const s = stOf(f);
+  const kids = (D.kids || []).filter(k => f.kids.includes(k.sid));
+  const parts = ['m', 'f', 'o'].filter(p => partOn(f, p));
+  const others = f.others || {};
+  const mine = f.mine;
+  const extraParts = parts.filter(p => p !== s.who && !s.extra.has(p));
+  const homeDone = homeDoneOf(f, s);
+  return `<div class="card" id="form-card">
+    <h2><span class="n">2</span>보호자 정보</h2>
+    ${mine ? `<div class="box ok">✓ <b>${md(mine.at)} ${hm(mine.at)}</b>에 보내 주셨어요${mine.state === 'applied' ? ' · 학교에서 반영했어요' : ''}. 고칠 게 있으면 고쳐서 다시 보내 주세요 (${esc(dueText(f.until)) || '마감 전'}).</div>` : ''}
+    ${kids.length > 1 ? `<div class="f"><span>어느 자녀의 보호자 정보인가요? <span class="opt">형제는 한 번에</span></span>
+      ${kids.map(k => `<label class="ck ${s.sids.has(k.sid) ? 'on' : ''}"><input type="checkbox" data-sid="${esc(k.sid)}" ${s.sids.has(k.sid) ? 'checked' : ''}><span><b>${esc(k.name)}</b><small>${esc([k.grade, k.className].filter(Boolean).join(' '))}${k.pending ? ' · 담임 확인 중' : ''}</small></span></label>`).join('')}</div>` : ''}
+    <div class="f"><span>누가 쓰시나요? <span class="req">필수</span></span>
+      <div class="chips">${parts.map(p => `<button type="button" class="chip ${s.who === p ? 'on' : ''}" data-who="${p}">${PART[p] === '그 외 보호자' ? '그 외 (할머니 등)' : PART[p]}</button>`).join('')}</div>
+      <div class="err-line" data-err="who" style="display:none"></div></div>
+    ${s.who ? personHTML(f, s.who, s, true) : ''}
+    ${[...s.extra].filter(p => p !== s.who && parts.includes(p)).map(p => personHTML(f, p, s, false)).join('')}
+    ${s.who ? extraParts.map(p => `<button type="button" class="add" data-add="${p}">＋ ${PART[p]} 정보도 함께 쓰기${others[p] ? ` <small style="font-weight:600;color:var(--ink3)">(${md(others[p])}에 이미 받음)</small>` : ''}</button>`).join('') : ''}
+    ${homeOn(f) ? `<div class="sec"><h3>🏠 가정 <small>형제는 한 번만</small></h3>
+      ${homeDone ? `<label class="ck ${s.skipH ? 'on' : ''}"><input type="checkbox" id="skip-h" ${s.skipH ? 'checked' : ''}><span><b>가정 정보는 이미 받았어요${others.h ? ` (${md(others.h)})` : ''}</b><small>다른 보호자가 보내셨어요 — 바뀐 게 있으면 체크를 풀고 써 주세요</small></span></label>` : ''}
+      ${s.skipH && homeDone ? '' : `<div class="row2">${HOME.map(k => fieldHTML(f, 'h', k, s)).join('')}</div>
+      ${(f.custom || []).map(c => `<div class="f"><span>${esc(c.label)} ${c.req ? '<span class="req">필수</span>' : '<span class="opt">선택</span>'}</span><input class="in" data-c="${esc(c.id)}" value="${esc(s.custom[c.id] || '')}" maxlength="300"><div class="err-line" data-err="h.c:${esc(c.id)}" style="display:none"></div></div>`).join('')}`}
+    </div>` : ''}
+    <div class="sec"><h3>🔒 개인정보 수집 · 이용 동의</h3>
+      <div class="consent">${esc(f.consent || '')}</div>
+      <label class="ck ${s.consent ? 'on' : ''}" id="ck-consent"><input type="checkbox" id="consent" ${s.consent ? 'checked' : ''}><span><b>위 내용을 읽고 동의합니다</b> <small>동의해야 보낼 수 있어요</small></span></label>
+      <div class="err-line" data-err="consent" style="display:none"></div>
+    </div>
+    <div id="send-err"></div>
+    <button class="btn" type="button" id="btn-send" style="margin-top:14px">${mine ? '고쳐서 다시 보내기' : '보내기'}</button>
+    <div class="note">보낸 내용은 학교 선생님이 확인한 뒤 학생 기록에 반영해요. 마감 전까지는 언제든 고쳐서 다시 보낼 수 있어요.</div>
+  </div>`;
+}
+function saveVals(){
+  const f = (D && D.forms || []).find(x => x.id === CUR); if(!f || !ST[f.id]) return;
+  const s = ST[f.id];
+  document.querySelectorAll('#form-card [data-p]').forEach(el => { const p = el.dataset.p, k = el.dataset.k; s.vals[p][k] = el.value.trim(); });
+  document.querySelectorAll('#form-card [data-c]').forEach(el => { s.custom[el.dataset.c] = el.value.trim(); });
+  const c = $('consent'); if(c) s.consent = c.checked;
+  const sk = $('skip-h'); if(sk) s.skipH = sk.checked;
+}
+function bindForm(f){
+  const s = stOf(f), card = $('form-card');
+  const re = () => { saveVals(); paintForms(); };
+  card.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { saveVals(); s.who = b.dataset.who; s.extra.delete(s.who); paintForms(); });
+  card.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { saveVals(); s.extra.add(b.dataset.add); paintForms(); });
+  card.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { saveVals(); s.extra.delete(b.dataset.rm); paintForms(); });
+  card.querySelectorAll('[data-sid]').forEach(b => b.onchange = () => { saveVals(); const was = homeDoneOf(f, s); if(b.checked) s.sids.add(b.dataset.sid); else s.sids.delete(b.dataset.sid);
+    const now = homeDoneOf(f, s); if(now !== was){ if(now && !was) s.skipH = true; paintForms(); } else b.closest('.ck').classList.toggle('on', b.checked); });
+  card.querySelectorAll('input[type=tel]').forEach(el => el.addEventListener('blur', () => { el.value = fmtPhone(el.value.trim()); }));
+  card.querySelectorAll('[data-k=gmail]').forEach(el => el.addEventListener('input', () => { s.gmailEdited[el.dataset.p] = true; }));
+  card.querySelectorAll('[data-addr]').forEach(b => b.onclick = () => openPostcode(f));
+  card.querySelectorAll('[data-k=addr]').forEach(el => el.onclick = () => openPostcode(f));
+  const sk = $('skip-h'); if(sk) sk.onchange = re;
+  const c = $('consent'); c.onchange = () => { s.consent = c.checked; $('ck-consent').classList.toggle('on', c.checked); };
+  $('btn-send').onclick = () => send(f);
+}
+
+/* 🔎 주소 찾기 (카카오 우편번호 서비스) — 안 열리면 직접 쓰기 */
+let PC_LOADING = null;
+function loadPostcode(){
+  if(window.daum && window.daum.Postcode) return Promise.resolve(true);
+  if(PC_LOADING) return PC_LOADING;
+  PC_LOADING = new Promise(res => {
+    const sc = document.createElement('script');
+    sc.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+    sc.onload = () => res(!!(window.daum && window.daum.Postcode)); sc.onerror = () => { PC_LOADING = null; res(false); };
+    document.head.appendChild(sc);
+    setTimeout(() => res(!!(window.daum && window.daum.Postcode)), 8000);
+  });
+  return PC_LOADING;
+}
+function manualAddr(){
+  const el = document.querySelector('#form-card [data-k=addr]'); if(!el) return;
+  el.readOnly = false; el.placeholder = '도로명 주소를 직접 써 주세요'; el.focus();
+}
+async function openPostcode(f){
+  saveVals();
+  const ok = await loadPostcode();
+  if(!ok){ manualAddr(); return; }
+  const sheet = $('pc-sheet'), host = $('pc-host'); host.innerHTML = ''; sheet.style.display = 'flex';
+  try{
+    new window.daum.Postcode({
+      width: '100%', height: '100%',
+      oncomplete: d => {
+        const s = stOf(f);
+        let a = d.roadAddress || d.jibunAddress || d.address || '';
+        const extra = [d.bname && /[동로가]$/.test(d.bname) ? d.bname : '', d.buildingName && d.apartment === 'Y' ? d.buildingName : ''].filter(Boolean).join(', ');
+        if(extra && d.roadAddress) a += ` (${extra})`;
+        s.vals.h.addr = a; sheet.style.display = 'none'; paintForms();
+        setTimeout(() => { const el = document.querySelector('#form-card [data-k=addr2]'); if(el) el.focus(); }, 60);
+      },
+    }).embed(host);
+  }catch(e){ sheet.style.display = 'none'; manualAddr(); }
+}
+$('pc-close').onclick = () => { $('pc-sheet').style.display = 'none'; };
+
+async function send(f){
+  saveVals();
+  const s = stOf(f);
+  document.querySelectorAll('#form-card .err-line').forEach(e => { e.style.display = 'none'; });
+  document.querySelectorAll('#form-card .in.bad').forEach(e => e.classList.remove('bad'));
+  $('send-err').innerHTML = '';
+  const mark = (key, msg) => {
+    const e = document.querySelector(`#form-card [data-err="${key}"]`);
+    if(e){ e.textContent = msg; e.style.display = ''; }
+    const [p, k] = key.split('.');
+    const inp = k && k.startsWith('c:') ? document.querySelector(`#form-card [data-c="${k.slice(2)}"]`) : document.querySelector(`#form-card [data-p="${p}"][data-k="${k}"]`);
+    if(inp){ inp.classList.add('bad'); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    else if(e) e.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  if(!s.who) return mark('who', '어머니 · 아버지 · 그 외 중에서 골라 주세요.');
+  if(!s.sids.size){ $('send-err').innerHTML = '<div class="box err">자녀를 한 명 이상 골라 주세요.</div>'; return; }
+  // 화면에서 먼저 확인 (서버도 다시 확인함)
+  const persons = [s.who, ...[...s.extra].filter(p => p !== s.who)];
+  for(const p of persons) for(const k of PERSON[p]){
+    const v = (s.vals[p][k] || '').trim(), m0 = mode(f, p, k);
+    if(m0 === 2 && !v) return mark(`${p}.${k}`, `${PART[p]} ${FL[k].replace(/ \(.*\)$/, '')}을(를) 써 주세요.`);
+    if(k === 'phone' && v && !(/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(v.replace(/\s/g, '')) || /^\+[\d\s().-]{7,20}$/.test(v))) return mark(`${p}.${k}`, '번호 모양을 확인해 주세요 (예: 010-1234-5678 · 해외 번호는 +로 시작).');
+    if(k === 'gmail' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return mark(`${p}.${k}`, '메일 주소 모양을 확인해 주세요.');
+  }
+  const skipH = !!(homeDoneOf(f, s) && s.skipH);
+  if(homeOn(f) && !skipH){
+    for(const k of HOME){ if(mode(f, 'h', k) === 2 && !(s.vals.h[k] || '').trim()) return mark(`h.${k}`, `${FL[k].replace(/ \(.*\)$/, '')}을(를) 써 주세요.`); }
+    for(const c of (f.custom || [])) if(c.req && !(s.custom[c.id] || '').trim()) return mark(`h.c:${c.id}`, `«${c.label}»을(를) 써 주세요.`);
+  }
+  if(!s.consent) return mark('consent', '동의해 주셔야 보낼 수 있어요.');
+  const parts = {};
+  persons.forEach(p => { const o = {}; PERSON[p].forEach(k => { if(mode(f, p, k) && (s.vals[p][k] || '').trim()) o[k] = s.vals[p][k].trim(); }); if(Object.keys(o).length) parts[p] = o; });
+  if(homeOn(f) && !skipH){ const o = {}; HOME.forEach(k => { if(mode(f, 'h', k) && (s.vals.h[k] || '').trim()) o[k] = s.vals.h[k].trim(); });
+    const c = {}; (f.custom || []).forEach(x => { if((s.custom[x.id] || '').trim()) c[x.id] = s.custom[x.id].trim(); }); if(Object.keys(c).length) o.custom = c; parts.h = o; }
+  const btn = $('btn-send'); btn.disabled = true; const label = btn.textContent; btn.innerHTML = '<span class="spin"></span>';
+  const j = await gate('infoPut', { formId: f.id, sids: [...s.sids], who: s.who, parts, skipH, consent: true });
+  btn.disabled = false; btn.textContent = label;
+  if(j && j.ok){ JUST_SENT = f.id; delete ST[f.id]; await refresh(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const e = j && j.error;
+  if((e === 'missing' || e === 'bad') && j.part){
+    const key = `${j.part}.${j.field}`;
+    if(j.part === 'h' && s.skipH){ s.skipH = false; paintForms(); }   // 가정 건너뛰기가 안 되는 경우 — 칸을 펼쳐서 보여 준다
+    return mark(key, e === 'missing' ? '이 칸을 써 주세요.' : '모양을 확인해 주세요.');
+  }
+  const m = { consent: '동의해 주셔야 보낼 수 있어요.', closed: '마감되었어요 — 고칠 게 있으면 담임 선생님께 알려 주세요.', 'no-kids': '자녀 연결을 먼저 확인해 주세요.', 'no-form': '이 정보 확인을 찾을 수 없어요.', empty: '보낼 내용이 없어요.',
+    network: '학교 연결 서버에 닿지 않아요 — 잠시 뒤 다시 보내 주세요 (쓴 내용은 그대로 있어요).', server: '학교 연결 서버에 닿지 않아요 — 잠시 뒤 다시 보내 주세요 (쓴 내용은 그대로 있어요).', auth: '로그인이 풀렸어요 — 새로고침해 주세요.' }[e] || ('보내지 못했어요 ' + esc(e || ''));
+  $('send-err').innerHTML = `<div class="box err">${m}</div>`;
+}
+function doneHTML(f){
+  const m = f.mine; if(!m) return '';
+  const rows = [];
+  ['m', 'f', 'o'].forEach(p => { const v = m.parts[p]; if(!v) return; rows.push(`<div><span>${PART[p]}</span><b>${esc([v.rel, v.name, v.phone, v.gmail].filter(Boolean).join(' · '))}</b></div>`); });
+  if(m.parts.h) rows.push(`<div><span>집 주소</span><b>${esc([m.parts.h.addr, m.parts.h.addr2].filter(Boolean).join(' ') || '—')}</b></div>`);
+  if(m.skipH) rows.push('<div><span>가정</span><b>다른 보호자가 보낸 것 그대로</b></div>');
+  const kids = (D.kids || []).filter(k => m.sids.includes(k.sid)).map(k => k.name).join(', ');
+  return `<div class="card"><div class="done"><div class="ic">💌</div><div class="t">보냈어요, 감사합니다!</div>
+    <div class="s">${esc(kids)} · ${md(m.at)} ${hm(m.at)}<br>학교 선생님이 확인한 뒤 학생 기록에 반영해요.${(D.kids || []).some(k => k.pending) ? '<br>⏳ 담임 선생님이 자녀 연결을 확인하면 함께 반영돼요.' : ''}</div></div>
+    <div class="sum">${rows.join('')}</div>
+    <button class="btn ghost" type="button" id="btn-edit" style="margin-top:12px">고칠 게 있어요</button>
+    ${(D.kids || []).some(k => !k.pending) ? `<a class="link" href="home-${ORG}.html">학부모 홈으로 →</a>` : ''}</div>`;
+}
+function paint(){
+  paintKids();
+  paintForms();
+}
+
+/* ═══ 시작 ═══ */
+let busy = false;
+onAuthStateChanged(auth, async user => {
+  USER = user;
+  if(!user){ show('login'); return; }
+  if(busy) return; busy = true;
+  try{
+    show('loading');
+    // 👩‍🏫 같은 브라우저에서 교사 계정으로 로그인되어 있으면 — 학부모 계정으로 바꿔 들어오게
+    try{
+      const st = await getDoc(doc(db, 'staff', user.uid));
+      if(st.exists()){
+        $('st-staff').innerHTML = `<h2>👩‍🏫 교사 계정으로 로그인되어 있어요</h2><div class="lead">지금 <b>${esc(st.data().name || '선생님')}</b> 계정이에요. 이 화면은 학부모님이 쓰시는 곳이라, 같은 브라우저에서는 교사 · 학부모 로그인이 한 자리를 함께 써요.<br>받은 내용은 교사 선교사 › 학생관리 › 📮 정보 수집에서 보세요.</div>
+          <button class="btn ghost" type="button" id="btn-tout" style="margin-top:14px">학부모로 로그인하기 (교사 로그아웃)</button>`;
+        $('btn-tout').onclick = async () => { await signOut(auth); };
+        show('staff'); return;
+      }
+    }catch(e){}
+    await ensureParentDoc(user);
+    $('acct-mail').textContent = user.email || '';
+    $('acct-g').style.display = (user.providerData || []).some(p => p && p.providerId === 'google.com') ? '' : 'none';
+    await refresh();
+    show('main');
+  }finally{ busy = false; }
+});
+</script>
+<script src="ver-badge.js" defer></script>
+</body>
+</html>

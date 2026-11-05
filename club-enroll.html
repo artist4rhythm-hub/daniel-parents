@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="logo-daniel-color.png">
 <style>
 :root{--pt:#0C2A44;--gold:#D8B45A;--cream:#FBFAF7;--ink:#22262B;--ink2:#5A5F66;--ink3:#8A8F98;--line:#E7E4DC;--wh:#fff}
-body.jihyebit{--pt:#5E4B8B;--gold:#F0E8FA}
+body.jihyebit{--pt:#4F7A36;--gold:#EEF5E6}
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--cream);color:var(--ink);font-size:14.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .bar{position:sticky;top:0;z-index:50;background:var(--pt);color:#fff;padding:11px 14px;font-size:13.5px;font-weight:800;text-align:center}
@@ -172,7 +172,7 @@ const esc = t => String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const qs = new URLSearchParams(location.search);
 const ORG = qs.get('org')==='jihyebit' ? 'jihyebit' : 'daniel';
 document.body.classList.toggle('jihyebit', ORG==='jihyebit');
-const ORGS = { daniel:'다니엘 아마츠', jihyebit:'지혜빛 선교원' };
+const ORGS = { daniel:'다니엘 아마츠', jihyebit:'그루터기 선교원' };
 document.title = `${ORGS[ORG]} 방과후 동아리 · 조이클래스`;
 document.getElementById('topbar').textContent = `${ORGS[ORG]} · 방과후 동아리 · 조이클래스`;
 if(ORG==='jihyebit') document.querySelector('link[rel="icon"]').setAttribute('href','logo-jihyebit.png');
@@ -901,7 +901,7 @@ window.resetLinks = ()=>{
 };
 window.doResetLinks = ()=>{ try{ localStorage.removeItem(SKEY); localStorage.removeItem(CURKEY); sessionStorage.removeItem(SKEY); }catch(e){} location.reload(); };
 /* ── ✨ 업데이트 알림 — version.json의 v가 바뀌면 상단 배너 ── */
-const BUILD = '2026.10.15-124';
+const BUILD = '2026.11.05-157';   // ⚠ version.json 의 v 와 늘 같게 (다르면 «업데이트» 배너가 계속 뜸)
 try{ document.body.insertAdjacentHTML('beforeend',
   '<div id="bd-badge" style="position:fixed;left:8px;bottom:8px;z-index:9999;font-size:10px;color:#98A39D;background:rgba(255,255,255,.88);border:1px solid #E3E1DA;border-radius:8px;padding:2px 7px;pointer-events:none">v'+BUILD+'</div>'); }catch(_){}
 /* 🧯 렌더 오류 포획막 — 그리다 죽으면 원인을 화면에 그대로 띄운다 (배지-본문 시차 거짓말 차단) */

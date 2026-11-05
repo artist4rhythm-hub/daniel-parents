@@ -13,7 +13,7 @@
   --gold:#8A6410; --gold-bg:#F7EFD8;
   --ok:#16A34A; --ok-bg:#DCFCE7; --danger:#C0392B; --danger-bg:#FDECEA;
 }
-body.org-jihyebit{ --pt:#332A5E; --pt-h:#4A3A70; }
+body.org-jihyebit{ --pt:#2E4A1F; --pt-h:#4F7A36; }
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
   background:var(--cream);color:var(--ink);font-size:15px;min-height:100vh}
@@ -152,7 +152,7 @@ const qs = new URLSearchParams(location.search);
 const ORG = qs.get('org')==='jihyebit' ? 'jihyebit' : 'daniel';
 const SCOPE = qs.get('scope')==='class' ? 'class' : 'org';
 const ARCH_MODE = SCOPE==='class' && qs.get('arch')==='1';   // 🗂 지난 학년도 게시판 (보기만 · v124)
-const ORG_L = { daniel:'다니엘 아마츠', jihyebit:'지혜빛 선교원' };
+const ORG_L = { daniel:'다니엘 아마츠', jihyebit:'그루터기 선교원' };
 document.body.classList.toggle('org-jihyebit', ORG==='jihyebit');
 document.getElementById('back-home').href = 'home-'+ORG+'.html';
 if(ARCH_MODE) document.getElementById('back-home').href = 'board.html?org='+ORG+'&scope=class';   // 🗂 지난 학년도 → 우리 반 게시판으로

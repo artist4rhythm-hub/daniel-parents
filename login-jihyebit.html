@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>지혜빛 선교원 학부모 서비스</title>
+<title>그루터기 선교원 학부모 서비스</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
-  --sb-house:#332A5E; --sb-green:#5E4B8B; --sb-green-h:#4A3A70; --sb-dark:#332A5E;
+  --sb-house:#3D5E2A; --sb-green:#4F7A36; --sb-green-h:#4E703A; --sb-dark:#3D5E2A;
   --sb-mint:#D4E9E2; --sb-mint-2:#E8F3EF; --sb-cream:#F2F0EB;
   --gold:#8A6410; --gold-bg:#F7EFD8;
   --white:#FFFFFF; --surface:#FFFFFF; --line:#E3E1DA;
@@ -15,27 +15,27 @@
   --ok:#16A34A; --ok-bg:#DCFCE7; --danger:#C0392B; --danger-bg:#FDECEA;
   --info:#2563EB; --info-bg:#DBEAFE;
   --radius:12px;
-  --wh:#FFFFFF; --iv:#EAE6F4; --ivd:#D8D0EA; --gm:#5E4B8B; --gd:#332A5E;
-  --gp:#EAE6F4; --gl:#D5CBE8; --tl:#918AA5; --ts:#5A5270;
+  --wh:#FFFFFF; --iv:#EBF4E6; --ivd:#DAEAD0; --gm:#4F7A36; --gd:#3D5E2A;
+  --gp:#EBF4E6; --gl:#D6E8CB; --tl:#94A58A; --ts:#5D7052;
 }
 html[data-theme="dark"]{
   color-scheme:dark;
-  --sb-house:#1A1530; --sb-green:#9B84C9; --sb-green-h:#B29FDA; --sb-dark:#9B84C9;
+  --sb-house:#1F3015; --sb-green:#9DC984; --sb-green-h:#B5DA9F; --sb-dark:#9DC984;
   --sb-mint:#1C3129; --sb-mint-2:#16241E; --sb-cream:#0C1512;
   --gold:#E3C878; --gold-bg:#2A2416;
   --white:#131F1A; --surface:#131F1A; --line:#26382F;
   --ink:#D8E5DF; --ink-2:#A9BDB4; --ink-3:#6E837A;
   --ok:#3FCB96; --ok-bg:#123326; --danger:#F87171; --danger-bg:#3A1B1B;
   --info:#7EB3FF; --info-bg:#152B4A;
-  --wh:#191428; --iv:#130F20; --ivd:#332C48; --gm:#9B84C9; --gd:#E4DEF2;
-  --gp:#1E1733; --gl:#382E50; --tl:#948AA8; --ts:#CBC2DC;
+  --wh:#1B2814; --iv:#15200F; --ivd:#36482C; --gm:#9DC984; --gd:#E5F2DE;
+  --gp:#213317; --gl:#3A502E; --tl:#95A88A; --ts:#CCDCC2;
 }
 @media (prefers-color-scheme:dark){ html:not([data-theme="light"]){ color-scheme:dark; } }
 *{box-sizing:border-box}
 body{
   margin:0; min-height:100vh;
   font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
-  background:#4A4266; color:var(--ink);
+  background:#4F6642; color:var(--ink);
   display:flex; align-items:center; justify-content:center; padding:20px;
   -webkit-font-smoothing:antialiased; position:relative; overflow-x:hidden;
 }
@@ -47,10 +47,10 @@ body{
   background:rgba(255,255,255,0.88);
   backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   border:1px solid rgba(255,255,255,0.5); border-radius:20px; padding:34px 28px;
-  box-shadow:0 18px 55px rgba(40,35,60,0.35);
+  box-shadow:0 18px 55px rgba(44,60,35,0.35);
 }
 .brand{ text-align:center; margin-bottom:24px; }
-.brand img{ width:64px; height:64px; border-radius:16px; margin-bottom:12px; background:rgba(94,75,139,0.08); border:1px solid rgba(94,75,139,0.2); padding:4px; }
+.brand img{ width:64px; height:64px; border-radius:16px; margin-bottom:12px; background:rgba(98,139,75,0.08); border:1px solid rgba(98,139,75,0.2); padding:4px; }
 .brand h1{ font-size:19px; font-weight:800; margin:0 0 4px; color:var(--gd); }
 .brand p{ font-size:13px; color:var(--ts); margin:0; }
 .step{ display:none; }
@@ -94,7 +94,7 @@ html[data-theme="dark"] .btn-ghost{ color:var(--gm); }
 .spin{ width:18px; height:18px; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:sp .6s linear infinite; }
 html[data-theme="dark"] .spin{ border-color:rgba(6,19,14,.35); border-top-color:#06130E; }
 @keyframes sp{ to{transform:rotate(360deg)} }
-:root{ --lk-surface:rgba(94,75,139,.06); --lk-line:rgba(94,75,139,.18); --lk-line2:rgba(94,75,139,.35); --lk-ink:#2A2440; --lk-sub:#5A5270; --lk-acc:#5E4B8B;
+:root{ --lk-surface:rgba(98,139,75,.06); --lk-line:rgba(98,139,75,.18); --lk-line2:rgba(98,139,75,.35); --lk-ink:#2E4024; --lk-sub:#5D7052; --lk-acc:#4F7A36;
   --lk-ok-bg:#E7F6EF; --lk-ok-line:#9ED8BD; --lk-ok-ink:#17694A;
   --lk-warn-bg:#FFF5E0; --lk-warn-line:#F0C878; --lk-warn-ink:#8A5A08;
   --lk-info-bg:#EEF3FF; --lk-info-line:#BCD0F5; }
@@ -165,8 +165,8 @@ html[data-theme="dark"] .spin{ border-color:rgba(6,19,14,.35); border-top-color:
 <canvas class="sky" id="skyCanvas" aria-hidden="true"></canvas>
 <div class="card">
   <div class="brand">
-    <img src="logo-jihyebit.png" alt="지혜빛 선교원" onerror="this.style.display='none'">
-    <h1>지혜빛 선교원</h1>
+    <img src="logo-jihyebit.png" alt="그루터기 선교원" onerror="this.style.display='none'">
+    <h1>그루터기 선교원</h1>
     <p>학부모 서비스</p>
   </div>
 
@@ -290,21 +290,21 @@ function build(){
     for(let x=0;x<=hw;x+=4){ const y=baseY+(fbm(x/hw*5+seed,0.3)*0.5+0.5)*amp-amp*0.5; hc.lineTo(x,y); }
     hc.lineTo(hw,hh); hc.closePath(); hc.fill();
   }
-  hill(H*0.44,H*0.06,2,'#3E3A5E',0.5);
-  hill(H*0.48,H*0.05,9,'#35324F',0.55);
+  hill(H*0.44,H*0.06,2,'#475E3A',0.5);
+  hill(H*0.48,H*0.05,9,'#3D4F32',0.55);
   hc.globalAlpha=1;
 }
 
 function frame(t){
   t*=0.001;
-  // 여명 보랏빛 하늘 → 호수
+  // 여명 초록빛 하늘 → 호수 (v157 그루터기)
   const g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#3A3557'); g.addColorStop(0.28,'#4A4266'); g.addColorStop(0.46,'#6E6488');
-  g.addColorStop(0.54,'#8B7FA0'); g.addColorStop(0.6,'#7C7392'); g.addColorStop(0.72,'#5A5473'); g.addColorStop(1,'#3C3852');
+  g.addColorStop(0,'#415735'); g.addColorStop(0.28,'#4F6642'); g.addColorStop(0.46,'#718864');
+  g.addColorStop(0.54,'#8BA07F'); g.addColorStop(0.6,'#7E9273'); g.addColorStop(0.72,'#5F7354'); g.addColorStop(1,'#425238');
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   // 여명 빛무리 (수평선 부근, 은은한 따뜻함)
   const dawn=ctx.createRadialGradient(W*0.5,H*0.54,0,W*0.5,H*0.54,W*0.6);
-  dawn.addColorStop(0,'rgba(230,210,225,0.30)'); dawn.addColorStop(0.4,'rgba(210,195,220,0.10)'); dawn.addColorStop(1,'rgba(210,195,220,0)');
+  dawn.addColorStop(0,'rgba(217,230,210,0.30)'); dawn.addColorStop(0.4,'rgba(204,220,195,0.10)'); dawn.addColorStop(1,'rgba(204,220,195,0)');
   ctx.fillStyle=dawn; ctx.fillRect(0,0,W,H);
   // 먼 산 (수평선 위)
   if(hillCanvas) ctx.drawImage(hillCanvas,0,0,W,H);
@@ -314,20 +314,20 @@ function frame(t){
   // 수면 잔물결 빛
   for(const r of ripples){
     const tw=0.2+0.5*Math.abs(Math.sin(t*r.sp+r.ph));
-    ctx.save(); ctx.globalAlpha=tw*0.28; ctx.strokeStyle='rgba(220,212,232,1)'; ctx.lineWidth=1*DPR;
+    ctx.save(); ctx.globalAlpha=tw*0.28; ctx.strokeStyle='rgba(219,232,212,1)'; ctx.lineWidth=1*DPR;
     ctx.beginPath(); ctx.moveTo(r.x-r.w/2,r.y); ctx.lineTo(r.x+r.w/2,r.y); ctx.stroke(); ctx.restore();
   }
   // 안개 층 (부드럽게 흐르는)
   for(const m of mist){
     const mx=m.x+Math.sin(t*0.1*m.sp+m.ph)*W*0.04;
     const grd=ctx.createRadialGradient(mx,m.y,0,mx,m.y,m.w);
-    grd.addColorStop(0,'rgba(226,222,236,'+m.a+')'); grd.addColorStop(0.6,'rgba(220,216,232,'+(m.a*0.5)+')'); grd.addColorStop(1,'rgba(220,216,232,0)');
+    grd.addColorStop(0,'rgba(227,236,222,'+m.a+')'); grd.addColorStop(0.6,'rgba(222,232,216,'+(m.a*0.5)+')'); grd.addColorStop(1,'rgba(222,232,216,0)');
     ctx.save(); ctx.fillStyle=grd;
     ctx.beginPath(); ctx.ellipse(mx,m.y,m.w,m.h,0,0,7); ctx.fill(); ctx.restore();
   }
   // 하단 물안개 (전경, 더 짙게)
   const fog=ctx.createLinearGradient(0,H*0.72,0,H);
-  fog.addColorStop(0,'rgba(210,205,226,0)'); fog.addColorStop(1,'rgba(200,196,220,0.22)');
+  fog.addColorStop(0,'rgba(213,226,205,0)'); fog.addColorStop(1,'rgba(205,220,196,0.22)');
   ctx.fillStyle=fog; ctx.fillRect(0,H*0.7,W,H*0.3);
   requestAnimationFrame(frame);
 }
@@ -337,7 +337,7 @@ addEventListener('resize',resize);resize();requestAnimationFrame(frame);
 }catch(e){}})();
 </script>
 <script type="module">
-import { start } from './parent-login.js?v=124';
+import { start } from './parent-login.js?v=156';
 start('jihyebit');
 </script>
 <script src="ver-badge.js" defer></script>
