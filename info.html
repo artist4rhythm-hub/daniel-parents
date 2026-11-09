@@ -124,7 +124,7 @@ a{color:inherit}
 <body>
 <div class="wrap">
   <div class="hero">
-    <div class="hero-org"><img id="org-logo" src="logo-daniel-color.png" alt="" onerror="this.style.display='none'"><span id="org-name">다니엘 아마츠</span></div>
+    <div class="hero-org"><img id="org-logo" src="logo-daniel-color.png" alt="" onerror="this.style.display='none'"><span id="org-name">다니엘아마츠학교</span></div>
     <h1 id="h-title">📮 보호자 정보 확인</h1>
     <div class="sub" id="h-sub">학교 안내 · 비상 연락을 위해 보호자 정보를 확인합니다.<br>어머님 · 아버님이 각자 들어와 써 주셔도 되고, 한 분이 함께 쓰셔도 돼요.</div>
     <div class="due" id="h-due" style="display:none"></div>
@@ -314,7 +314,7 @@ function connErr(j, box){
     nomatch: `그 이름 · 생년월일의 학생을 찾지 못했어요. 띄어쓰기 없이 이름과 생년월일(8자리)을 다시 확인해 주세요${j && j.left != null ? ` (앞으로 ${j.left}번)` : ''}.`,
     locked: `여러 번 틀려서 잠시 쉬어요 — <b>${j && j.until ? hm(j.until) : '1시간 뒤'}</b>부터 다시 할 수 있어요.`,
     expired: '코드가 만료됐어요 (30일). 담임 선생님께 새 코드를 받거나 «코드가 없어요»로 찾아 주세요.',
-    'wrong-org': `이 코드는 ${esc((j && j.orgName) || '다른 기관')} 코드예요.`,
+    'wrong-org': `이 코드는 ${esc((j && ORG_NAME[j.org]) || (j && j.orgName) || '다른 기관')} 코드예요.`,
     full: '이미 보호자 두 분이 연결되어 있어요. «코드가 없어요»로 요청하시면 학교에서 확인해 드려요.',
     ended: '졸업 · 자퇴로 연결이 끝난 학생이에요.',
     revoked: '학교에서 이 연결을 정리했어요 — 담임 선생님께 여쭤봐 주세요.',
@@ -341,7 +341,7 @@ function bindConn(){
       const j = await gate('link', { code, org: ORG });
       if(my !== seq) return;
       if(j && j.ok && j.already){ box.innerHTML = `<div class="box ok">✓ <b>${esc(j.preview.name)}</b> 학생은 이미 연결되어 있어요</div>`; return; }
-      if(j && j.ok && j.preview){ prev = code; box.innerHTML = `<div class="box ok"><div class="t">✓ ${esc(j.preview.name)} · ${esc([j.preview.grade, j.preview.className].filter(Boolean).join(' ') || j.preview.orgName)}</div>맞으면 아래 단추를 눌러 주세요</div>`; go.disabled = false; return; }
+      if(j && j.ok && j.preview){ prev = code; box.innerHTML = `<div class="box ok"><div class="t">✓ ${esc(j.preview.name)} · ${esc([j.preview.grade, j.preview.className].filter(Boolean).join(' ') || ORG_NAME[j.preview.org] || j.preview.orgName)}</div>맞으면 아래 단추를 눌러 주세요</div>`; go.disabled = false; return; }
       connErr(j, box);
     };
     el.oninput = () => { const v = normCode(el.value); if(el.value !== v) el.value = v; clearTimeout(tm); tm = setTimeout(check, CODE_RE.test(v) ? 150 : 400); };
@@ -380,7 +380,7 @@ function bindConn(){
     };
   }
 }
-const foundHTML = p => `<div class="box ok"><div class="t">✓ ${esc(p.name)} · ${esc([p.grade, p.className].filter(Boolean).join(' ') || p.orgName)}</div>우리 아이가 맞으면 아래 단추를 눌러 주세요 · 아니면 담임 선생님께 알려 주세요</div>`;
+const foundHTML = p => `<div class="box ok"><div class="t">✓ ${esc(p.name)} · ${esc([p.grade, p.className].filter(Boolean).join(' ') || ORG_NAME[p.org] || p.orgName)}</div>우리 아이가 맞으면 아래 단추를 눌러 주세요 · 아니면 담임 선생님께 알려 주세요</div>`;
 
 /* ═══ ② 정보 보내기 ═══ */
 const mode = (f, p, k) => Number(((f.fields || {})[p] || {})[k] || 0);

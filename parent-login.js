@@ -282,7 +282,7 @@ function explain(j, code){
   if(e === 'locked') return codeBox(`<div class="lk-ic">🔒</div><div class="lk-t">코드를 여러 번 틀렸어요</div><div class="lk-s">안전을 위해 잠시 쉬어요 — <b>${hm(j.until)}</b>부터 다시 넣을 수 있어요.</div>`, 'warn');
   if(e === 'expired') return codeBox(`<div class="lk-ic">⏳</div><div class="lk-t">코드가 만료됐어요</div><div class="lk-s">${j.createdAt ? md(j.createdAt) + '에 만든 코드예요 (30일 동안만 쓸 수 있어요). ' : ''}담임 선생님께 <b>새 코드</b>를 받아 주세요.</div>`, 'warn');
   if(e === 'wrong-org'){ const o = j.org === 'jihyebit' ? 'jihyebit' : 'daniel';
-    return codeBox(`<div class="lk-t">이 코드는 ${esc(j.orgName || ORG_NAME[o])} 코드예요</div><div class="lk-s">${esc(ORG_NAME[o])} 학부모 페이지에서 연결해 주세요 — 코드는 그대로 옮겨 가요.</div>
+    return codeBox(`<div class="lk-t">이 코드는 ${esc(ORG_NAME[o] || j.orgName)} 코드예요</div><div class="lk-s">${esc(ORG_NAME[o])} 학부모 페이지에서 연결해 주세요 — 코드는 그대로 옮겨 가요.</div>
       <a class="btn btn-ghost" href="login-${o}.html?add=1&code=${encodeURIComponent(code)}">${esc(ORG_NAME[o])}에서 연결하기 →</a>`, 'info'); }
   if(e === 'full'){ const p = j.preview || {};
     return codeBox(`<div class="lk-ic">👨‍👩‍👧</div><div class="lk-t">이미 보호자 두 분이 연결되어 있어요</div><div class="lk-s">${esc(p.name || '')} · ${esc([p.grade, p.className].filter(Boolean).join(' '))}<br>학교에서 <b>한 칸 더</b> 열어 주시면 연결돼요.</div>
@@ -304,7 +304,7 @@ async function preview(){
   if(seq !== prevSeq) return;
   if(j && j.ok && j.already){ if(j.pass) PASS = normPass(j.pass); codeBox(`✓ <b>${esc(j.preview.name)}</b> 학생은 이미 연결되어 있어요`, 'ok'); clearPending(); paintKids(); return; }
   if(j && j.ok && j.preview){ PREV = { code, p: j.preview };
-    codeBox(`<div class="lk-t">✓ ${esc(j.preview.name)} · ${esc([j.preview.grade, j.preview.className].filter(Boolean).join(' ') || j.preview.orgName)}</div><div class="lk-s">맞으면 아래 버튼을 눌러 주세요 · 아니면 연결하지 말고 담임 선생님께 알려 주세요</div>`, 'ok');
+    codeBox(`<div class="lk-t">✓ ${esc(j.preview.name)} · ${esc([j.preview.grade, j.preview.className].filter(Boolean).join(' ') || ORG_NAME[j.preview.org] || j.preview.orgName)}</div><div class="lk-s">맞으면 아래 버튼을 눌러 주세요 · 아니면 연결하지 말고 담임 선생님께 알려 주세요</div>`, 'ok');
     setLinkBtn(true); return; }
   if(j && j.error === 'no-gate'){ LEGACY = true; return preview(); }
   explain(j, code);

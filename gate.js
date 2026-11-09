@@ -9,7 +9,7 @@ import { doc, getDoc, collection, query, where, getDocs }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const HOUR = 3600e3, DAY = 864e5;
-export const ORG_NAME = { daniel:'다니엘 아마츠', jihyebit:'그루터기 선교원' };
+export const ORG_NAME = { daniel:'다니엘아마츠학교', jihyebit:'그루터기 선교원' };
 const msOf = t => !t ? 0 : typeof t === 'number' ? t : typeof t.toMillis === 'function' ? t.toMillis()
   : (t.seconds != null ? t.seconds * 1000 : (Date.parse(t) || 0));
 

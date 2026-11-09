@@ -173,7 +173,7 @@ await setPersistence(auth, browserLocalPersistence).catch(()=>{});
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ORGS = { daniel:'다니엘 아마츠', jihyebit:'그루터기 선교원' };
+const ORGS = { daniel:'다니엘아마츠학교', jihyebit:'그루터기 선교원' };
 const WD = ['일','월','화','수','목','금','토'];
 const EMAIL_KEY = 'club_login_email';
 window.setW = (w)=>{
@@ -381,7 +381,7 @@ onAuthStateChanged(auth, async user=>{
   if(editId && IS_STAFF){
     try{
       const d = await getDoc(doc(db,'clubApplications', editId));
-      if(d.exists()){ const a = {id:d.id, ...d.data()};
+      if(d.exists()){ const a = await withPriv({id:d.id, ...d.data()});
         EDIT = cleanWd(a); SESSIONS = (a.sessions||[]).map(x=>({...x}));
         renderForm(a);
         say('f-msg','info', `🛠 관리자 수정 모드 — ${esc(a.instructorName||'')} 선생님의 «${esc(a.title||'')}» 신청서를 대신 수정합니다. 저장해도 상태·주인 계정은 바뀌지 않아요.`);
@@ -430,6 +430,17 @@ async function loadMine(){
   if(!ME) return;
   const snap = await getDocs(query(collection(db,'clubApplications'), where('uid','==',ME.uid)));
   MY = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(a=>!a.deleted).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  await Promise.all(MY.map(withPriv));
+}
+// 🔒 v158 강사 연락처 · 이메일 · 질문 답변은 clubAppPrivate(교직원 · 쓴 강사 본인만 · 문서 id = 신청서 id)에 둔다
+//    신청서는 «공고 노출»되면 로그인 없이 누구나 읽을 수 있어서, 공고에 필요 없는 개인 정보는 신청서에 남기지 않는다
+const PRIV_KEYS = ['phone','email','answers'];
+const tsec = t => (t && (t.seconds ?? (t.toMillis ? t.toMillis()/1000 : 0))) || 0;
+async function withPriv(a){
+  try{ const p = await getDoc(doc(db,'clubAppPrivate', a.id));
+    if(p.exists()){ const d = p.data(); const pubNewer = tsec(a.updatedAt) > Math.max(tsec(d.updatedAt), tsec(d.movedAt));   // 나중에 고친 쪽이 이긴다
+      PRIV_KEYS.forEach(k=>{ if(k in d && !((k in a) && pubNewer)) a[k] = d[k]; }); } }catch(e){}
+  return a;
 }
 const AST = { draft:'📝 작성중', submitted:'접수됨', approved:'승인', hold:'보류', rejected:'반려' };
 window.setUnder = async (id, val)=>{
@@ -851,10 +862,16 @@ window.saveApp = async (mode)=>{
     const adminFix = IS_STAFF && EDIT && EDIT.uid && EDIT.uid !== ME.uid;   // 관리자 대리 수정
     const newStatus = adminFix ? (EDIT.status||'submitted')
       : mode==='submit' ? 'submitted' : (mode==='draft' ? 'draft' : (EDIT?.status||'submitted'));
-    if(EDIT) await updateDoc(doc(db,'clubApplications',EDIT.id), { ...rec, status:newStatus, bank: deleteField() });
+    // 🔒 v158 연락처 · 이메일 · 답변은 따로(clubAppPrivate) 먼저 저장 — 막히면(규칙 v44 전) 예전처럼 신청서에 함께
+    const appRef = EDIT ? doc(db,'clubApplications',EDIT.id) : doc(collection(db,'clubApplications'));
+    const pub = { ...rec }; PRIV_KEYS.forEach(k=>{ delete pub[k]; });
+    let privOk = true;
+    try{ await setDoc(doc(db,'clubAppPrivate', appRef.id), { uid:rec.uid, semId:rec.semId, org:rec.org, phone:rec.phone, email:rec.email, answers:rec.answers, updatedAt:rec.updatedAt }, { merge:true }); }
+    catch(e){ privOk = false; console.warn('연락처 따로 저장 못 함 — 신청서에 함께', e && e.code); }
+    if(EDIT) await updateDoc(appRef, { ...(privOk ? { ...pub, phone:deleteField(), email:deleteField(), answers:deleteField() } : rec), status:newStatus, bank: deleteField() });
     else {
-      const ref = await addDoc(collection(db,'clubApplications'), { ...rec, status:newStatus, published:false, createdAt:Timestamp.now() });
-      EDIT = { id: ref.id, status:newStatus };   // 임시 저장 후 이어서 수정 가능
+      await setDoc(appRef, { ...(privOk ? pub : rec), status:newStatus, published:false, createdAt:Timestamp.now() });
+      EDIT = { id: appRef.id, status:newStatus };   // 임시 저장 후 이어서 수정 가능
     }
     if(EDIT) EDIT.status = newStatus;
     // 프로필 이름·연락처 갱신 (내 신청서일 때만 — 관리자 대리 수정 시 내 프로필을 건드리지 않는다)
